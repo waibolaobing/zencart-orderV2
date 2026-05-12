@@ -11,6 +11,7 @@
  * PayPal NVP (v124.0) and Payflow Pro (v4 HTTP API) implementation via cURL.
  */
 if (!defined('PAYPAL_DEV_MODE')) define('PAYPAL_DEV_MODE', 'false');
+require_once __DIR__ . '/PayPalRestV2.php';
 class paypal_curl extends base {
 
   /**
@@ -77,6 +78,11 @@ class paypal_curl extends base {
    * nvp or payflow?
    */
   var $_mode = 'nvp';
+
+  /**
+   * PayPalRestV2 instance (lazy-loaded)
+   */
+  var $_restV2 = null;
 
   /**
    * Sales or authorizations? For the U.K. this will always be 'S'
@@ -402,6 +408,15 @@ class paypal_curl extends base {
       return array('RESULT' => 'PayPal credentials not set. Cannot proceed.');
       die('NOTCONFIGURED');
     }
+
+    if ($this->_mode == 'nvp') {
+      $restMethods = array('SetExpressCheckout', 'GetExpressCheckoutDetails', 'DoExpressCheckoutPayment', 'RefundTransaction', 'DoVoid', 'DoCapture');
+      if (in_array($operation, $restMethods)) {
+        $method = lcfirst($operation);
+        return $this->_getRestV2()->$method($values);
+      }
+    }
+
     if ($this->checkHasApiCredentials() === FALSE && (!in_array($operation, array('SetExpressCheckout','GetExpressCheckoutDetails', 'DoExpressCheckoutPayment')))) {
       return array('RESULT' => 'Unauthorized: Unilateral');
     }
@@ -703,6 +718,14 @@ class paypal_curl extends base {
    */
   function _getElapsed($start) {
     return $this->_getMicroseconds() - $start;
+  }
+
+  protected function _getRestV2()
+  {
+    if (null === $this->_restV2) {
+      $this->_restV2 = new PayPalRestV2(array()); // env=sandbox, debug=true
+    }
+    return $this->_restV2;
   }
 }
 /**

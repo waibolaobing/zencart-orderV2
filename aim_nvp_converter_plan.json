@@ -1,0 +1,30 @@
+{
+  "total_steps": 5,
+  "steps": [
+    {
+      "id": 1,
+      "name": "Language Detection & NVP API Analysis",
+      "status": "completed"
+    },
+    {
+      "id": 2,
+      "name": "Generate REST API Files",
+      "status": "completed"
+    },
+    {
+      "id": 3,
+      "name": "Validate REST API Implementation",
+      "status": "completed"
+    },
+    {
+      "id": 4,
+      "name": "Business Logic Update",
+      "status": "completed"
+    },
+    {
+      "id": 5,
+      "name": "Code Challenge Verification",
+      "status": "completed"
+    }
+  ]
+}
